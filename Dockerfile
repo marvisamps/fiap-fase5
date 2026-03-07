@@ -24,6 +24,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
 COPY api/ ./api/
 COPY models/ ./models/
+COPY monitoring/ ./monitoring/
+COPY docs/ ./docs/
 
 # Create non-root user for security
 RUN useradd --create-home --shell /bin/bash appuser
