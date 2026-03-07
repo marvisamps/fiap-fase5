@@ -3,17 +3,17 @@
 import logging
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 
 class JSONFormatter(logging.Formatter):
     """JSON formatter for structured logging."""
-    
+
     def format(self, record: logging.LogRecord) -> str:
         log_entry = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": record.levelname,
             "message": record.getMessage(),
             "module": record.module,
@@ -71,6 +71,46 @@ def get_data_path() -> Path:
 def get_models_path() -> Path:
     """Get the models directory path."""
     return get_project_root() / "models"
+
+
+def get_logs_path() -> Path:
+    """Get the logs directory path."""
+    path = get_project_root() / "logs"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def log_prediction(input_data: dict, result: dict) -> None:
+    """Log a prediction to the JSONL predictions log file."""
+    log_file = get_logs_path() / "predictions.jsonl"
+    entry = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "input": input_data,
+        "prediction": result.get("prediction"),
+        "risk_label": result.get("risk_label"),
+        "confidence": result.get("confidence"),
+        "probability_at_risk": result.get("probability_at_risk"),
+        "probability_not_at_risk": result.get("probability_not_at_risk"),
+    }
+    with open(log_file, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
+def load_prediction_logs() -> list[dict]:
+    """Load prediction logs from JSONL file."""
+    log_file = get_logs_path() / "predictions.jsonl"
+    if not log_file.exists():
+        return []
+    records = []
+    with open(log_file, "r") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                try:
+                    records.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+    return records
 
 
 def log_with_data(logger: logging.Logger, level: int, message: str, data: dict[str, Any]) -> None:

@@ -194,18 +194,60 @@ class TestModelInfoEndpoint:
 
 class TestRootEndpoint:
     """Tests for / endpoint."""
-    
+
     @pytest.mark.asyncio
     async def test_root_returns_200(self, async_client):
         async with async_client as client:
             response = await client.get("/")
             assert response.status_code == 200
-    
+
     @pytest.mark.asyncio
     async def test_root_contains_message(self, async_client):
         async with async_client as client:
             response = await client.get("/")
             data = response.json()
-            
+
             assert "message" in data
             assert "Passos Magicos" in data["message"]
+
+
+class TestMonitoringPredictionsEndpoint:
+    """Tests for /monitoring/predictions endpoint."""
+
+    @pytest.mark.asyncio
+    async def test_monitoring_predictions_returns_200(self, async_client):
+        async with async_client as client:
+            response = await client.get("/monitoring/predictions")
+            assert response.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_monitoring_predictions_has_total(self, async_client):
+        async with async_client as client:
+            response = await client.get("/monitoring/predictions")
+            data = response.json()
+            assert "total_predictions" in data
+
+    @pytest.mark.asyncio
+    async def test_monitoring_predictions_after_predict(self, async_client, sample_student_data):
+        async with async_client as client:
+            await client.post("/predict", json=sample_student_data)
+            response = await client.get("/monitoring/predictions")
+            data = response.json()
+            assert data["total_predictions"] >= 1
+
+
+class TestMonitoringDriftEndpoint:
+    """Tests for /monitoring/drift endpoint."""
+
+    @pytest.mark.asyncio
+    async def test_monitoring_drift_without_training_data(self, async_client):
+        async with async_client as client:
+            response = await client.get("/monitoring/drift")
+            assert response.status_code in [200, 503]
+
+    @pytest.mark.asyncio
+    async def test_monitoring_drift_returns_json(self, async_client):
+        async with async_client as client:
+            response = await client.get("/monitoring/drift")
+            data = response.json()
+            assert isinstance(data, dict)
