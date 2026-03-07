@@ -43,20 +43,13 @@ htmlcov/
 .tox/
 .nox/
 
-# Documentation
-docs/
+# Documentation (keep docs/ for training data)
 *.md
 !README.md
 
 # Notebooks
 notebooks/
 *.ipynb
-
-# Data files (not needed in container)
-data/
-*.csv
-*.xlsx
-*.xls
 
 # Logs
 logs/
@@ -65,9 +58,6 @@ logs/
 # OS files
 .DS_Store
 Thumbs.db
-
-# Monitoring (optional for production)
-monitoring/
 
 # Tests (not needed in production image)
 tests/
