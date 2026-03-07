@@ -23,6 +23,7 @@ from api.schemas import (
 from src.predict import predict, predict_batch, get_model_info, get_model_artifact
 from src.utils import setup_logging, log_prediction, load_prediction_logs
 from monitoring.drift_detector import detect_drift, get_drift_severity
+from api.dashboard import router as dashboard_router
 
 logger = setup_logging(json_format=True)
 
@@ -69,10 +70,13 @@ app = FastAPI(
     - **GET /model-info** - Get model metadata and performance metrics
     - **GET /monitoring/drift** - Drift detection report
     - **GET /monitoring/predictions** - Prediction log statistics
+    - **GET /dashboard** - Visual dashboard (non-technical)
     """,
     version="1.0.0",
     lifespan=lifespan
 )
+
+app.include_router(dashboard_router)
 
 app.add_middleware(
     CORSMiddleware,
